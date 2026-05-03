@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMARTMEL | Panel Interactivo de Indicadores</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --surface: rgba(20, 27, 45, 0.7);
+            --surface-hover: rgba(30, 41, 59, 0.9);
+            --border: rgba(148, 163, 184, 0.15);
+            --primary: #3b82f6;
+            --primary-glow: rgba(59, 130, 246, 0.4);
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --success-glow: rgba(16, 185, 129, 0.3);
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --radius: 16px;
+            --font: 'Outfit', sans-serif;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font);
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(59, 130, 246, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(139, 92, 246, 0.1) 0%, transparent 40%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        header {
+            background: rgba(11, 15, 25, 0.8);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+            padding: 1.5rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        header h1 {
+            font-weight: 800;
+            font-size: 1.8rem;
+            background: linear-gradient(90deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .badges {
+            display: flex;
+            gap: 0.8rem;
+        }
+
+        .badge {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            padding: 0.4rem 1rem;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        /* Layout */
+        .container {
+            flex: 1;
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 2rem;
+        }
+
+        /* Glass Panel */
+        .glass-panel {
+            background: var(--surface);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        /* Overview Section */
+        .overview-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            background: rgba(255,255,255,0.06);
+            transform: translateY(-2px);
+        }
+
+        .stat-card h3 {
+            font-size: 2.5rem;
+            margin: 0.5rem 0;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        /* Indicators List */
+        .indicators-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .indicators-header h2 {
+            font-weight: 700;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .indicator-item {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: grid;
+            grid-template-columns: 80px 1fr 150px;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .indicator-item:hover {
+            background: rgba(255,255,255,0.05);
+            border-color: rgba(255,255,255,0.1);
+        }
+
+        .ind-code {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            background: rgba(0,0,0,0.3);
+            padding: 0.5rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .ind-info h4 {
+            font-size: 1.1rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .ind-info p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .ind-progress-wrap {
+            text-align: right;
+        }
+
+        .ind-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 0.3rem;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 10px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            width: 0%;
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s;
+        }
+
+        .progress-fill.success {
+            background: var(--success);
+            box-shadow: 0 0 10px var(--success-glow);
+        }
+
+        /* Editor Panel (Right Side) */
+        .editor-panel {
+            position: sticky;
+            top: 6rem;
+            height: fit-content;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-muted);
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            opacity: 0.5;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .editor-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .editor-header {
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1rem;
+        }
+
+        .editor-header h3 {
+            font-size: 1.3rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .editor-header p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+        }
+
+        .form-group input {
+            width: 100%;
+            background: rgba(0,0,0,0.2);
+            border: 1px solid var(--border);
+            color: white;
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            font-family: var(--font);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-glow);
+        }
+
+        .file-upload {
+            margin-top: 2rem;
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            background: rgba(0,0,0,0.1);
+        }
+
+        .file-upload:hover {
+            border-color: var(--primary);
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        .file-upload i {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .file-upload span {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .file-list {
+            margin-top: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255,255,255,0.05);
+            padding: 0.6rem 1rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+        }
+
+        .file-item i {
+            color: var(--success);
+            margin-right: 0.5rem;
+        }
+
+        .file-item button {
+            background: none;
+            border: none;
+            color: var(--danger);
+            cursor: pointer;
+            opacity: 0.7;
+        }
+        
+        .file-item button:hover {
+            opacity: 1;
+        }
+
+        .formula-box {
+            background: rgba(0,0,0,0.3);
+            border-left: 3px solid var(--secondary);
+            padding: 1rem;
+            border-radius: 4px;
+            margin: 1.5rem 0;
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: #a78bfa;
+            word-break: break-all;
+        }
+
+        /* Main progress */
+        .global-progress-wrap {
+            margin-top: 1rem;
+            background: rgba(0,0,0,0.2);
+            padding: 1.5rem;
+            border-radius: 12px;
+        }
+        .global-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        .global-bar {
+            height: 12px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .global-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success), #34d399);
+            width: 0%;
+            transition: width 1s ease;
+            border-radius: 10px;
+        }
+
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            .editor-panel {
+                position: static;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1><i class="ri-dashboard-3-fill"></i> SMARTMEL Panel</h1>
+        <div class="badges">
+            <span class="badge">Línea 2: I+D Aplicada</span>
+            <span class="badge">S4Andalucía</span>
+        </div>
+    </header>
+
+    <div class="container">
+        
+        <!-- Left Side: List -->
+        <div class="glass-panel">
+            <div class="overview-cards">
+                <div class="stat-card">
+                    <p>Objetivos Cumplidos (≥80%)</p>
+                    <h3 id="stat-completed">0/7</h3>
+                </div>
+                <div class="stat-card" style="grid-column: span 2;">
+                    <div class="global-progress-wrap">
+                        <div class="global-header">
+                            <span>Progreso Global del Proyecto</span>
+                            <span id="stat-global">0%</span>
+                        </div>
+                        <div class="global-bar">
+                            <div class="global-fill" id="global-fill"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="indicators-header">
+                <h2><i class="ri-list-check-2"></i> Indicadores de Proyecto</h2>
+            </div>
+            
+            <div id="indicators-list">
+                <!-- Injected via JS -->
+            </div>
+        </div>
+
+        <!-- Right Side: Editor -->
+        <div class="glass-panel editor-panel">
+            <div id="empty-state" class="empty-state">
+                <i class="ri-cursor-click-line"></i>
+                <h3>Selecciona un indicador</h3>
+                <p>Haz clic en cualquier indicador de la izquierda para actualizar sus valores y justificaciones.</p>
+            </div>
+
+            <div id="editor-content" class="editor-content">
+                <div class="editor-header">
+                    <h3 id="edit-title">Title</h3>
+                    <p id="edit-desc">Desc</p>
+                </div>
+                
+                <div class="formula-box" id="edit-formula">
+                    Formula
+                </div>
+
+                <div id="form-fields">
+                    <!-- Injected via JS -->
+                </div>
+
+                <div class="file-upload" onclick="document.getElementById('file-input').click()">
+                    <i class="ri-upload-cloud-2-line"></i>
+                    <span>Haz clic para subir justificantes</span>
+                    <input type="file" id="file-input" style="display: none;" multiple onchange="handleFileUpload(event)">
+                </div>
+                
+                <div class="file-list" id="file-list">
+                    <!-- Files injected here -->
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Data Structure based on prompt formulas
+        const state = {
+            InC1: {
+                id: 'InC1',
+                title: 'ObE1: BBDD Analítica',
+                desc: 'Grado de generación de base de datos analítica completa.',
+                formula: 'InC1 (%) = (Σ min(Muestras_i, 250)/250) / 6 × 100',
+                values: { ir: 0, raman: 0, hsi: 0, nmr: 0, ims: 0, ms: 0 },
+                files: [],
+                fields: [
+                    { key: 'ir', label: 'Muestras IR (Máx. puntuables: 250)' },
+                    { key: 'raman', label: 'Muestras Raman' },
+                    { key: 'hsi', label: 'Muestras HSI' },
+                    { key: 'nmr', label: 'Muestras NMR' },
+                    { key: 'ims', label: 'Muestras IMS' },
+                    { key: 'ms', label: 'Muestras MS' }
+                ],
+                calc: (v) => {
+                    let sum = 0;
+                    ['ir','raman','hsi','nmr','ims','ms'].forEach(k => sum += Math.min(v[k], 250)/250);
+                    return (sum / 6) * 100;
+                }
+            },
+            InC2: {
+                id: 'InC2',
+                title: 'ObE2: Modelos Cualitativos',
+                desc: 'Grado de desarrollo de modelos cualitativos validados.',
+                formula: 'InC2 (%) = (Dianas/3) × (min(Modelos, 5)/5) × 100',
+                values: { dianas: 0, modelos: 0 },
+                files: [],
+                fields: [
+                    { key: 'dianas', label: 'Dianas cubiertas (Origen geo., floral, adulteración. Máx 3)' },
+                    { key: 'modelos', label: 'Nº de modelos válidos (Acc≥0.85, Val≥50. Máx puntuables: 5)' }
+                ],
+                calc: (v) => ((Math.min(v.dianas, 3)/3) * (Math.min(v.modelos, 5)/5)) * 100
+            },
+            InC3: {
+                id: 'InC3',
+                title: 'ObE3: Modelos Cuantitativos',
+                desc: 'Grado de desarrollo de modelos cuantitativos validados.',
+                formula: 'InC3 (%) = (Dianas/3) × (min(Modelos, 2)/2) × 100',
+                values: { dianas: 0, modelos: 0 },
+                files: [],
+                fields: [
+                    { key: 'dianas', label: 'Dianas cubiertas (Jarabes, agua, filtrada. Máx 3)' },
+                    { key: 'modelos', label: 'Nº de modelos válidos (R²≥0.85, Val≥50. Máx puntuables: 2)' }
+                ],
+                calc: (v) => ((Math.min(v.dianas, 3)/3) * (Math.min(v.modelos, 2)/2)) * 100
+            },
+            InC4: {
+                id: 'InC4',
+                title: 'ObE4: App Interactiva',
+                desc: 'Grado de desarrollo funcional y validación de la App.',
+                formula: 'InC4 (%) = 0.5 × (F_impl/F_tot × 100) + 0.5 × (min(Usuarios, 50)/50 × 100)',
+                values: { fimpl: 0, ftot: 10, usuarios: 0 },
+                files: [],
+                fields: [
+                    { key: 'fimpl', label: 'Funcionalidades implementadas' },
+                    { key: 'ftot', label: 'Funcionalidades totales diseñadas' },
+                    { key: 'usuarios', label: 'Usuarios test (Máx puntuables: 50)' }
+                ],
+                calc: (v) => {
+                    let p1 = v.ftot > 0 ? (v.fimpl / v.ftot) * 100 : 0;
+                    let p2 = (Math.min(v.usuarios, 50)/50) * 100;
+                    return (0.5 * p1) + (0.5 * p2);
+                }
+            },
+            InC5: {
+                id: 'InC5',
+                title: 'ObE5: Difusión',
+                desc: 'Grado de ejecución de actividades de comunicación y difusión.',
+                formula: 'InC5 (%) = 0.7 × (min(N_act, 8)/8 × 100) + 0.3 × (min(N_cat, 3)/3 × 100)',
+                values: { nact: 0, ncat: 0 },
+                files: [],
+                fields: [
+                    { key: 'nact', label: 'Nº actividades ejecutadas (Máx puntuables: 8)' },
+                    { key: 'ncat', label: 'Nº categorías cubiertas (Científica, sectorial, div. Máx 3)' }
+                ],
+                calc: (v) => 0.7 * (Math.min(v.nact, 8)/8 * 100) + 0.3 * (Math.min(v.ncat, 3)/3 * 100)
+            },
+            InE1: {
+                id: 'InE1',
+                title: 'Presupuesto',
+                desc: 'Gasto ejecutado en relación con el gasto total concedido.',
+                formula: 'InE1 (%) = (Gasto_ejecutado / Gasto_concedido) × 100',
+                values: { ejecutado: 0, concedido: 100000 },
+                files: [],
+                fields: [
+                    { key: 'ejecutado', label: 'Gasto ejecutado (€)' },
+                    { key: 'concedido', label: 'Gasto total concedido (€)' }
+                ],
+                calc: (v) => v.concedido > 0 ? (v.ejecutado / v.concedido) * 100 : 0
+            },
+            InE2: {
+                id: 'InE2',
+                title: 'Publicidad Ayuda',
+                desc: 'Número de actividades realizados con respecto a número declarado.',
+                formula: 'InE2 (%) = (Act_realizadas / Act_declaradas) × 100',
+                values: { realizadas: 0, declaradas: 5 },
+                files: [],
+                fields: [
+                    { key: 'realizadas', label: 'Actividades de publicidad realizadas' },
+                    { key: 'declaradas', label: 'Actividades declaradas en Memoria VI' }
+                ],
+                calc: (v) => v.declaradas > 0 ? (v.realizadas / v.declaradas) * 100 : 0
+            }
+        };
+
+        let currentActiveId = null;
+
+        function loadState() {
+            const saved = localStorage.getItem('smartmel_state');
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    Object.keys(parsed).forEach(k => {
+                        if (state[k]) {
+                            state[k].values = parsed[k].values;
+                            state[k].files = parsed[k].files || [];
+                        }
+                    });
+                } catch(e) {
+                    console.error("Error loading state", e);
+                }
+            }
+        }
+
+        function saveState() {
+            const toSave = {};
+            Object.keys(state).forEach(k => {
+                toSave[k] = {
+                    values: state[k].values,
+                    files: state[k].files
+                };
+            });
+            localStorage.setItem('smartmel_state', JSON.stringify(toSave));
+        }
+
+        function init() {
+            loadState();
+            renderList();
+            updateGlobals();
+        }
+
+        function renderList() {
+            const list = document.getElementById('indicators-list');
+            list.innerHTML = '';
+            
+            Object.values(state).forEach(ind => {
+                let pct = Math.min(100, Math.max(0, ind.calc(ind.values)));
+                let pctFormatted = pct.toFixed(1);
+                let isSuccess = pct >= 80;
+
+                const item = document.createElement('div');
+                item.className = 'indicator-item';
+                item.onclick = () => openEditor(ind.id);
+                
+                item.innerHTML = `
+                    <div class="ind-code">${ind.id}</div>
+                    <div class="ind-info">
+                        <h4>${ind.title}</h4>
+                        <p>${ind.desc}</p>
+                    </div>
+                    <div class="ind-progress-wrap">
+                        <div class="ind-value" style="color: ${isSuccess ? 'var(--success)' : 'var(--text)'}">${pctFormatted}%</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill ${isSuccess ? 'success' : ''}" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function openEditor(id) {
+            currentActiveId = id;
+            const ind = state[id];
+            
+            document.getElementById('empty-state').style.display = 'none';
+            document.getElementById('editor-content').style.display = 'block';
+            
+            document.getElementById('edit-title').textContent = ind.id + ' - ' + ind.title;
+            document.getElementById('edit-desc').textContent = ind.desc;
+            document.getElementById('edit-formula').textContent = ind.formula;
+
+            const fieldsContainer = document.getElementById('form-fields');
+            fieldsContainer.innerHTML = '';
+
+            ind.fields.forEach(f => {
+                const group = document.createElement('div');
+                group.className = 'form-group';
+                
+                const label = document.createElement('label');
+                label.textContent = f.label;
+                
+                const input = document.createElement('input');
+                input.type = 'number';
+                input.min = 0;
+                input.value = ind.values[f.key];
+                
+                input.oninput = (e) => {
+                    let val = parseFloat(e.target.value) || 0;
+                    state[id].values[f.key] = val;
+                    saveState();
+                    renderList();
+                    updateGlobals();
+                };
+
+                group.appendChild(label);
+                group.appendChild(input);
+                fieldsContainer.appendChild(group);
+            });
+
+            renderFiles();
+        }
+
+        function handleFileUpload(e) {
+            if(!currentActiveId) return;
+            const files = e.target.files;
+            for(let i=0; i<files.length; i++) {
+                state[currentActiveId].files.push(files[i].name);
+            }
+            saveState();
+            renderFiles();
+            e.target.value = ''; // reset
+        }
+
+        function removeFile(index) {
+            if(!currentActiveId) return;
+            state[currentActiveId].files.splice(index, 1);
+            saveState();
+            renderFiles();
+        }
+
+        function renderFiles() {
+            if(!currentActiveId) return;
+            const list = document.getElementById('file-list');
+            list.innerHTML = '';
+            
+            const files = state[currentActiveId].files;
+            files.forEach((f, i) => {
+                const item = document.createElement('div');
+                item.className = 'file-item';
+                item.innerHTML = `
+                    <div><i class="ri-file-text-line"></i> ${f}</div>
+                    <button onclick="removeFile(${i})"><i class="ri-delete-bin-line"></i></button>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function updateGlobals() {
+            let totalPct = 0;
+            let completed = 0;
+            const keys = Object.keys(state);
+            
+            keys.forEach(k => {
+                let p = state[k].calc(state[k].values);
+                let boundedP = Math.min(100, Math.max(0, p));
+                totalPct += boundedP;
+                if(boundedP >= 80) completed++;
+            });
+
+            let globalAvg = totalPct / keys.length;
+            
+            document.getElementById('stat-completed').textContent = `${completed}/${keys.length}`;
+            document.getElementById('stat-global').textContent = globalAvg.toFixed(1) + '%';
+            document.getElementById('global-fill').style.width = globalAvg + '%';
+        }
+
+        // Init
+        window.onload = init;
+    </script>
+</body>
+</html>
